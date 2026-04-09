@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "cordova-allow-background-audio": "^1.0.2",
-    "cordova-browser": "^5.0.1",
+    "cordova-browser": "^5.0.4",
     "cordova-ios": "~4.4.0",
     "cordova-plugin-android-permissions": "~1.0.0",
     "cordova-plugin-background-mode": "~0.7.2",
