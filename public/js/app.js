@@ -38,6 +38,9 @@ const MIN_ACCURACY_M = 60;
 const FADE_IN_MS = 500;
 const FADE_OUT_MS = 1200;
 
+// Keep in step with the two-column media query in app.css.
+const WIDE = matchMedia('(min-width: 900px), (orientation: landscape) and (min-width: 640px)');
+
 const $ = (sel) => document.querySelector(sel);
 const audio = $('#audio');
 const announcer = $('#announcer');
@@ -436,6 +439,7 @@ function showToast(text, stage) {
   state.pendingStage = stage;
   $('#toast-text').textContent = text;
   $('#toast').hidden = false;
+  if (WIDE.matches) $('#toast').scrollIntoView({ block: 'nearest' });
   announce(text);
 }
 
@@ -511,9 +515,9 @@ function onPosition({ coords }) {
   const next = remaining[0];
   const d = dists[next];
   if (d > 2000) {
-    setGpsStatus(`GPS on. You’re ${(d / 1000).toFixed(1)} km from the park. Tap the numbered stages to listen from anywhere.`);
+    setGpsStatus(`GPS on. You’re ${(d / 1000).toFixed(1)}\u00a0km from the park. Tap the numbered stages to listen from anywhere.`);
   } else {
-    setGpsStatus(`GPS on. ${next === 0 ? 'The start, by The Mansion,' : `Stage ${next}`} is about ${Math.round(d / 5) * 5} m away.`);
+    setGpsStatus(`GPS on. ${next === 0 ? 'The start, by The Mansion,' : `Stage ${next}`} is about ${Math.round(d / 5) * 5}\u00a0m away.`);
   }
 }
 
@@ -607,6 +611,11 @@ function init() {
   initMediaSession();
   loadMap();
   initOffline();
+
+  // There's room for the stage list beside the map, so open it there.
+  const syncStagesPanel = () => { $('#stages-panel').open = WIDE.matches; };
+  syncStagesPanel();
+  WIDE.addEventListener('change', syncStagesPanel);
 
   $('#begin').addEventListener('click', begin);
   addSwipeToClose($('#intro'), () => { if (!$('#intro').hidden) begin(); });

@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'bpp-shell-v1';
+const SHELL_CACHE = 'bpp-shell-v2';
 const AUDIO_CACHE = 'bpp-audio-v1';
 const SHELL = [
   './',

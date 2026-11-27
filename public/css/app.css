@@ -90,7 +90,8 @@ h2, h3 { font-family: var(--hand); font-weight: 700; line-height: 1.2; }
 /* Intro */
 
 .intro {
-  max-width: 34rem;
+  /* Shrink the poster on shorter screens so the Begin button stays in view. */
+  max-width: min(40rem, max(20rem, (100dvh - 12rem) * 881 / 1327));
   margin: 0 auto;
   padding-bottom: calc(2rem + env(safe-area-inset-bottom));
 }
@@ -120,9 +121,16 @@ h2, h3 { font-family: var(--hand); font-weight: 700; line-height: 1.2; }
 
 .map {
   position: relative;
-  width: min(100%, 640px, calc((100dvh - var(--player-space) - 3.5rem) * 574.2 / 841.8));
+  width: min(100%, 900px, calc((100dvh - var(--player-space) - 3.5rem) * 574.2 / 841.8));
   min-width: min(100%, 320px);
   aspect-ratio: 574.2 / 841.8;
+}
+
+.walk-side {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .map svg { display: block; width: 100%; height: 100%; }
@@ -137,12 +145,17 @@ h2, h3 { font-family: var(--hand); font-weight: 700; line-height: 1.2; }
   filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px var(--navy));
 }
 
+@media (hover: hover) {
+  .map [role="button"], .map [role="link"], .map .onbutt { transition: filter .15s; }
+  .map [role="button"]:hover, .map [role="link"]:hover, .map .onbutt:hover { filter: brightness(1.12) saturate(1.1); }
+}
+
 .map .onbutt.is-on { display: inline; }
 .map .compass.is-off { opacity: .4; }
 .map .compass { transition: opacity .3s; }
 
 .gps-status {
-  width: min(100% - 2rem, 640px);
+  width: min(100% - 2rem, 720px);
   margin: .75rem 0;
   padding: .6rem 1rem;
   border-radius: 12px;
@@ -153,7 +166,7 @@ h2, h3 { font-family: var(--hand); font-weight: 700; line-height: 1.2; }
 }
 
 .panel {
-  width: min(100% - 2rem, 640px);
+  width: min(100% - 2rem, 720px);
   margin-top: .75rem;
   border-radius: 12px;
   background: var(--yellow);
@@ -269,7 +282,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .5); }
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  width: min(100%, 640px);
+  width: min(100%, 720px);
   display: flex;
   align-items: center;
   gap: .5rem;
@@ -296,10 +309,91 @@ dialog::backdrop { background: rgba(0, 0, 0, .5); }
   background: transparent;
 }
 
+/* Larger screens */
+
+/* Keep in step with WIDE_QUERY in app.js. */
+@media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
+  body.has-player { --player-space: 0px; }
+
+  .walk {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(300px, 400px);
+    justify-content: center;
+    align-items: start;
+    gap: 1.5rem;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: calc(1rem + env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) 1rem max(1.5rem, env(safe-area-inset-left));
+  }
+
+  .map {
+    justify-self: center;
+    position: sticky;
+    top: 1rem;
+    width: max(300px, (100dvh - 2rem) * 574.2 / 841.8);
+    max-width: 100%;
+  }
+
+  .walk-side {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    align-items: stretch;
+    gap: .75rem;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .gps-status, .panel { width: auto; margin: 0; }
+
+  .player, .toast {
+    position: static;
+    transform: none;
+    width: auto;
+    border-radius: 16px;
+    box-shadow: none;
+  }
+  .player { padding: .75rem; }
+  .toast { box-shadow: 0 0 0 3px var(--navy); }
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .intro {
+    max-width: 1100px;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: auto minmax(280px, 400px);
+    align-items: center;
+    justify-content: center;
+    gap: 3rem;
+    padding: 2rem;
+  }
+  .intro-art { width: auto; max-height: calc(100dvh - 4rem); }
+  .intro-actions { margin-top: 0; padding: 0; justify-items: start; text-align: left; }
+  .offline { justify-items: start; }
+  .intro-actions .button { width: 100%; }
+}
+
+@media (min-width: 640px) and (min-height: 640px) {
+  .sheet {
+    width: min(100% - 4rem, 34rem);
+    height: auto;
+    max-height: calc(100dvh - 4rem);
+    margin: auto;
+    border-radius: 20px;
+  }
+  .sheet-bar { padding-top: .75rem; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .screen:not([hidden]) { animation: fade-in .35s ease; }
   dialog[open] { animation: fade-in .25s ease; }
   .toast:not([hidden]) { animation: rise .3s ease; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px), (prefers-reduced-motion: no-preference) and (orientation: landscape) and (min-width: 640px) {
+  .toast:not([hidden]) { animation: fade-in .3s ease; }
 }
 
 @keyframes fade-in { from { opacity: 0; } }

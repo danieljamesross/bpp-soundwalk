@@ -44,19 +44,46 @@
         <p class="map-loading">Loading map…</p>
       </div>
 
-      <p id="gps-status" class="gps-status">GPS is off.</p>
+      <div class="walk-side">
+        <p id="gps-status" class="gps-status">GPS is off.</p>
+        <div id="toast" class="toast" hidden>
+          <p id="toast-text"></p>
+          <div class="toast-actions">
+            <button id="toast-play" class="button button-primary" type="button">Play</button>
+            <button id="toast-dismiss" class="button button-close" type="button">Not now</button>
+          </div>
+        </div>
 
-      <details class="panel">
-        <summary>All stages</summary>
-        <ol id="stage-list" class="stage-list" start="0"></ol>
-      </details>
+        <section id="player" class="player" aria-label="Audio player" hidden>
+          <button id="player-toggle" class="icon-button" type="button" aria-label="Pause">
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="player-main">
+            <p id="player-title" class="player-title"></p>
+            <input id="player-seek" class="player-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position in track">
+            <div class="player-times" aria-hidden="true"><span id="player-current">0:00</span><span id="player-remaining">-0:00</span></div>
+          </div>
+          <button id="player-back" class="icon-button icon-button-small" type="button" aria-label="Back 10 seconds">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>
+          </button>
+          <button id="player-stop" class="icon-button icon-button-small" type="button" aria-label="Stop">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>
+          </button>
+        </section>
 
-      <details class="panel" data-offline hidden>
-        <summary>Offline use</summary>
-        <p>Save the sounds to this phone so the walk works without signal or in flight mode. GPS works without a data connection.</p>
-        <button class="button button-secondary" type="button" data-save-offline>Save sounds for offline use (19&nbsp;MB)</button>
-        <p class="offline-status" data-offline-status></p>
-      </details>
+        <details id="stages-panel" class="panel">
+          <summary>All stages</summary>
+          <ol id="stage-list" class="stage-list" start="0"></ol>
+        </details>
+
+        <details class="panel" data-offline hidden>
+          <summary>Offline use</summary>
+          <p>Save the sounds to this phone so the walk works without signal or in flight mode. GPS works without a data connection.</p>
+          <button class="button button-secondary" type="button" data-save-offline>Save sounds for offline use (19&nbsp;MB)</button>
+          <p class="offline-status" data-offline-status></p>
+        </details>
+      </div>
     </section>
   </main>
 
@@ -103,31 +130,6 @@
     <form method="dialog"><button class="button button-primary">Close</button></form>
   </dialog>
 
-  <div id="toast" class="toast" hidden>
-    <p id="toast-text"></p>
-    <div class="toast-actions">
-      <button id="toast-play" class="button button-primary" type="button">Play</button>
-      <button id="toast-dismiss" class="button button-close" type="button">Not now</button>
-    </div>
-  </div>
-
-  <section id="player" class="player" aria-label="Audio player" hidden>
-    <button id="player-toggle" class="icon-button" type="button" aria-label="Pause">
-      <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-      <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-    </button>
-    <div class="player-main">
-      <p id="player-title" class="player-title"></p>
-      <input id="player-seek" class="player-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position in track">
-      <div class="player-times" aria-hidden="true"><span id="player-current">0:00</span><span id="player-remaining">-0:00</span></div>
-    </div>
-    <button id="player-back" class="icon-button icon-button-small" type="button" aria-label="Back 10 seconds">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>
-    </button>
-    <button id="player-stop" class="icon-button icon-button-small" type="button" aria-label="Stop">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>
-    </button>
-  </section>
 
   <audio id="audio" preload="none"></audio>
 </body>
