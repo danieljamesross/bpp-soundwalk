@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Beckenham Place Park Soundwalk</title>
+  <meta name="description" content="A GPS-triggered audio walk through Beckenham Place Park, with stories and sounds from the people who know it best.">
+  <meta name="theme-color" content="#FFDE17">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preload" href="img/map.svg" as="fetch" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div id="announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <main>
+    <section id="intro" class="screen intro" aria-labelledby="intro-title">
+      <img class="intro-art" src="img/intro.webp" width="881" height="1327" alt="" fetchpriority="high">
+      <div class="visually-hidden">
+        <h1 id="intro-title">Beckenham Place Park Soundwalk</h1>
+        <p>To begin, make sure:</p>
+        <ul>
+          <li>your headphones are on,</li>
+          <li>and, when your browser asks, you allow it to use your location.</li>
+        </ul>
+      </div>
+      <div class="intro-actions">
+        <button id="begin" class="button button-primary" type="button">Begin the soundwalk</button>
+        <div class="offline" data-offline hidden>
+          <p class="offline-note">Want to walk in flight mode or without signal? Save the sounds to this phone first.</p>
+          <button class="button button-secondary" type="button" data-save-offline>Save sounds for offline use (19&nbsp;MB)</button>
+          <p class="offline-status" data-offline-status></p>
+        </div>
+      </div>
+      <noscript><p class="noscript">This soundwalk needs JavaScript to play its sounds.</p></noscript>
+    </section>
+
+    <section id="walk" class="screen walk" aria-labelledby="walk-title" hidden>
+      <h1 id="walk-title" class="visually-hidden" tabindex="-1">Soundwalk map</h1>
+      <div id="map" class="map" aria-busy="true">
+        <p class="map-loading">Loading map…</p>
+      </div>
+
+      <p id="gps-status" class="gps-status">GPS is off.</p>
+
+      <details class="panel">
+        <summary>All stages</summary>
+        <ol id="stage-list" class="stage-list" start="0"></ol>
+      </details>
+
+      <details class="panel" data-offline hidden>
+        <summary>Offline use</summary>
+        <p>Save the sounds to this phone so the walk works without signal or in flight mode. GPS works without a data connection.</p>
+        <button class="button button-secondary" type="button" data-save-offline>Save sounds for offline use (19&nbsp;MB)</button>
+        <p class="offline-status" data-offline-status></p>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="help" class="sheet sheet-help" aria-labelledby="help-title">
+    <form method="dialog" class="sheet-bar"><button class="button button-close" aria-label="Close instructions">Close</button></form>
+    <img src="img/help.webp" width="799" height="2117" alt="" loading="lazy">
+    <div class="visually-hidden">
+      <h2 id="help-title">Instructions</h2>
+      <ol>
+        <li>Put on your headphones.</li>
+        <li>Follow the yellow path on the map to discover the hidden sounds of the park. Look for the signs.</li>
+        <li>The sounds should play automatically at each of the stages on the map. If they don't, you can use the numbered stage buttons.</li>
+        <li>Directions to each stage pop up after a track finishes playing. You can also use the signpost buttons to view them at any time.</li>
+        <li>GPS is used to find your location in the park. You can turn it on or off with the compass button.</li>
+      </ol>
+    </div>
+    <div class="sheet-text">
+      <h3>Using the web app</h3>
+      <ul>
+        <li>Keep this page open. Phones pause location tracking when the screen locks, so the app keeps your screen awake while GPS is on.</li>
+        <li>Sounds that are already playing carry on with the screen locked, and you can pause them from the lock screen.</li>
+        <li>Add the app to your home screen for a full-screen experience.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog id="credits" class="sheet sheet-credits" aria-labelledby="credits-title">
+    <form method="dialog" class="sheet-bar"><button class="button button-close" aria-label="Close credits">Close</button></form>
+    <img src="img/thanks.webp" width="757" height="2270" alt="" loading="lazy">
+    <div class="visually-hidden">
+      <h2 id="credits-title">Credits</h2>
+      <p>BPP Soundwalk is made by Daniel James Ross, James C. Wilkie and Elena Terrones-Huet.</p>
+      <p>Special thanks is due to Syndey Thornbury, Tilly Fowler, and the Copeland Estate for their vital support behind the scenes.</p>
+      <h3>Thank you to our volunteers</h3>
+      <p>These are the people that made the project more than just a soundwalk. Their time, dedication and enthusiasm shaped it into a unique community experience.</p>
+      <p>Carol Ann Waters, Cherrill Hicks, Chris Crouch, Fiona McLean, John Ashbridge, Glenys Crane, Ian Smith, Jane Howard, Joe Flanagan, Michael Flanagan, Richard Bentley, Sally Cinnamon, Sharon Williams, Simon Brand, Trudi Bosberry, and especially Tracy Bently.</p>
+    </div>
+    <p class="sheet-text"><a href="http://www.bppsoundwalk.org/" target="_blank" rel="noopener">Find more details at bppsoundwalk.org</a></p>
+  </dialog>
+
+  <dialog id="directions" class="card" aria-labelledby="directions-title">
+    <h2 id="directions-title"></h2>
+    <div id="directions-body"></div>
+    <form method="dialog"><button class="button button-primary">Close</button></form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden>
+    <p id="toast-text"></p>
+    <div class="toast-actions">
+      <button id="toast-play" class="button button-primary" type="button">Play</button>
+      <button id="toast-dismiss" class="button button-close" type="button">Not now</button>
+    </div>
+  </div>
+
+  <section id="player" class="player" aria-label="Audio player" hidden>
+    <button id="player-toggle" class="icon-button" type="button" aria-label="Pause">
+      <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <div class="player-main">
+      <p id="player-title" class="player-title"></p>
+      <input id="player-seek" class="player-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position in track">
+      <div class="player-times" aria-hidden="true"><span id="player-current">0:00</span><span id="player-remaining">-0:00</span></div>
+    </div>
+    <button id="player-back" class="icon-button icon-button-small" type="button" aria-label="Back 10 seconds">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>
+    </button>
+    <button id="player-stop" class="icon-button icon-button-small" type="button" aria-label="Stop">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>
+    </button>
+  </section>
+
+  <audio id="audio" preload="none"></audio>
+</body>
+</html>
