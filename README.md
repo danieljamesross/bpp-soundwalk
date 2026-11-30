@@ -1,5 +1,8 @@
 # Beckenham Place Park Soundwalk
 
+[![CI](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/ci.yml?query=branch%3Amaster)
+[![Deploy](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/pages.yml/badge.svg?branch=master)](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/pages.yml)
+
 A GPS-triggered audio walk through Beckenham Place Park, as an installable web app.
 Walk the yellow route on the hand-drawn map and each stage's recording plays as
 you arrive. Every stage can also be played by hand from the map or the stage list.
@@ -12,6 +15,9 @@ Cordova project is in git history up to commit `3562b65`.
 
 ## Running locally
 
+Requires Node 22 (the version CI uses) for the checks; the server itself has
+no dependencies.
+
 ```sh
 npm start            # http://localhost:8080
 ```
@@ -21,6 +27,35 @@ needs before it will play audio. Any static server with range support works.
 
 Location needs a secure context: `localhost` is fine, but to try GPS on a phone
 the site has to be served over HTTPS.
+
+## Checks
+
+`.github/workflows/ci.yml` runs these on every pull request. They can all be
+run locally too, after `npm install`; they test `public/` as it is, served by
+`scripts/serve.mjs`.
+
+| Command                 | What it checks                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`          | ESLint                                                                                                                                                                                                                                                                                                                                                  |
+| `npm run format:check`  | Prettier formatting (`npm run format` fixes it)                                                                                                                                                                                                                                                                                                         |
+| `npm run typecheck`     | TypeScript, over the tests and Node scripts                                                                                                                                                                                                                                                                                                             |
+| `npm run test:a11y`     | axe (WCAG 2.2 AA plus best practices) on the intro, the map, the player and every dialog, in phone and desktop layouts. Uses Playwright; run `npx playwright install chromium` once.                                                                                                                                                                    |
+| `npm run test:browsers` | Behaviour in Chrome, Firefox and Safari (WebKit), on desktop and on Chrome and Safari phones: loading without errors or sideways overflow, the stage list and player, directions and dialogs, keyboard use, GPS triggers, and (in Chromium) opening offline. Tests are in `tests/browsers/`; run `npx playwright install chromium firefox webkit` once. |
+| `npm run lighthouse`    | Lighthouse. Accessibility, best practices and SEO must score 100; performance below 90 only warns, as it is too noisy on CI to gate on.                                                                                                                                                                                                                 |
+
+In CI:
+
+- **Browser tests** run in every engine on Linux, macOS and Windows runners.
+  On Linux and Windows each engine is its own job; macOS runs them all in one
+  job, since GitHub's macOS runners are often short of capacity. A failing
+  test is retried once with a trace, which is uploaded with the results.
+- **Caching:** `node_modules` and Playwright's browsers are cached between
+  runs (`.github/actions/`).
+- **Report:** a last job gathers every job's results into one report
+  (`scripts/ci-report.mjs`): a grid of browser tests by OS, accessibility,
+  Lighthouse scores, and any failures with their errors. It's shown on the
+  run's summary page and posted as a comment on the PR, which each push
+  updates rather than adding another.
 
 ## Deploying
 

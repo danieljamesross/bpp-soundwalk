@@ -12,6 +12,6 @@
     "isolatedModules": true,
     "types": ["node"]
   },
-  "include": ["tests/**/*.ts", "*.ts", "scripts/**/*.mjs", "*.cjs"],
+  "include": ["tests/**/*.ts", "*.ts", "scripts/serve.mjs", "*.cjs"],
   "exclude": ["node_modules"]
 }
