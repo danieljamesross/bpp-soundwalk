@@ -1,0 +1,11 @@
+# Generated
+.lighthouseci/
+test-results/
+playwright-report/
+package-lock.json
+
+# Binary / generated assets
+public/audio/
+public/img/
+public/icons/
+node_modules/
