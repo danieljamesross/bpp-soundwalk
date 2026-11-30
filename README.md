@@ -1,6 +1,7 @@
 # Beckenham Place Park Soundwalk
 
 [![CI](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/ci.yml?query=branch%3Amaster)
+[![Deploy](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/pages.yml/badge.svg?branch=master)](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/pages.yml)
 
 A GPS-triggered audio walk through Beckenham Place Park, as an installable web app.
 Walk the yellow route on the hand-drawn map and each stage's recording plays as
@@ -58,8 +59,15 @@ In CI:
 
 ## Deploying
 
-`public/` is the whole site, with no build step. Serve it from any HTTPS static
-host that supports byte ranges.
+`public/` is the whole site, with no build step. Pushing to `master` publishes it
+to <https://danieljamesross.github.io/bpp-soundwalk/> through
+`.github/workflows/pages.yml`: a GitHub Pages project site, which GitHub serves
+under the personal site's domain while the two repos deploy independently. It
+needs **Settings → Pages → Source** set to "GitHub Actions".
+
+Every path in the app is relative, so it works under any folder. Any other
+HTTPS static host that supports byte ranges (which Safari needs for audio)
+works too.
 
 ## How it works
 
