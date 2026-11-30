@@ -1,2 +1,7 @@
 .DS_Store
 node_modules/
+
+# CI tooling output
+/.lighthouseci/
+/test-results/
+/playwright-report/

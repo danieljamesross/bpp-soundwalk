@@ -6,9 +6,27 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "build:assets": "scripts/build-assets.sh"
+    "build:assets": "scripts/build-assets.sh",
+    "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test:a11y": "playwright test --project=desktop --project=phone",
+    "test:browsers": "playwright test --project=chrome --project=firefox --project=safari --project=mobile-chrome --project=mobile-safari",
+    "lighthouse": "lhci autorun --config=lighthouserc.cjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.39.5",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3"
   }
 }
