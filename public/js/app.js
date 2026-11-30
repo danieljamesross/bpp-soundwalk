@@ -93,9 +93,10 @@ function unlockAudio() {
   v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
   v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true);
   v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, samples * 2, true);
-  const url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-  audio.src = url;
-  audio.play().then(() => audio.pause()).catch(() => {}).finally(() => URL.revokeObjectURL(url));
+  // A data: URL rather than a blob: one, which would have to be revoked, and
+  // Safari is often still reading it then.
+  audio.src = `data:audio/wav;base64,${btoa(String.fromCharCode(...new Uint8Array(buf)))}`;
+  audio.play().then(() => audio.pause()).catch(() => {});
 }
 
 function addSwipeToClose(el, onSwipe) {
