@@ -1,4 +1,4 @@
-// Lighthouse CI: audits the app as GitHub Pages serves it (public/, no build
+// Lighthouse CI: audits the app as a static host serves it (public/, no build
 // step). Accessibility, best practices and SEO must score 100. Performance
 // only warns: it is simulated on noisy CI machines and swings by several
 // points between runs.

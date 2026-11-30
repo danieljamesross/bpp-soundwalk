@@ -1,7 +1,6 @@
 # Beckenham Place Park Soundwalk
 
 [![CI](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/ci.yml?query=branch%3Amaster)
-[![Deploy](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/pages.yml/badge.svg?branch=master)](https://github.com/danieljamesross/bpp-soundwalk/actions/workflows/pages.yml)
 
 A GPS-triggered audio walk through Beckenham Place Park, as an installable web app.
 Walk the yellow route on the hand-drawn map and each stage's recording plays as

@@ -54,7 +54,7 @@ export default defineConfig({
     })),
   ],
   // public/ is the whole site, with no build step. The local server supports
-  // byte ranges, which Safari needs for audio, as GitHub Pages does.
+  // byte ranges, which Safari needs for audio.
   webServer: {
     command: `node scripts/serve.mjs ${PORT}`,
     url: `http://localhost:${PORT}`,
