@@ -30,12 +30,12 @@ to GitHub Pages through `.github/workflows/pages.yml`. To use it, set
 
 ## How it works
 
-| File | Role |
-| --- | --- |
-| `public/index.html` | Intro, map, stage list, player, and the help, credits and directions dialogs |
-| `public/js/app.js` | Stage data (titles, coordinates, trigger radii, directions), map wiring, player, GPS, offline saving |
-| `public/sw.js` | Service worker: caches the app shell, and serves saved audio with byte ranges |
-| `public/img/map.svg` | The original map, with its interactive groups (`offButtN`, `onButtN`, `dirbuttN`, `compass`, …) |
+| File                 | Role                                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `public/index.html`  | Intro, map, stage list, player, and the help, credits and directions dialogs                         |
+| `public/js/app.js`   | Stage data (titles, coordinates, trigger radii, directions), map wiring, player, GPS, offline saving |
+| `public/sw.js`       | Service worker: caches the app shell, and serves saved audio with byte ranges                        |
+| `public/img/map.svg` | The original map, with its interactive groups (`offButtN`, `onButtN`, `dirbuttN`, `compass`, …)      |
 
 - **GPS triggers.** Each stage plays once per session when you come within its
   radius (25–35 m), provided the reported accuracy is within 60 m. If another
