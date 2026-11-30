@@ -1,5 +1,10 @@
+// The service worker: caches the app shell, and serves saved audio (see
+// ../app/offline.ts) with byte ranges.
+import { AUDIO_CACHE } from "../shared";
+
+declare const self: ServiceWorkerGlobalScope;
+
 const SHELL_CACHE = "bpp-shell-v2";
-const AUDIO_CACHE = "bpp-audio-v1";
 const SHELL = [
   "./",
   "index.html",
@@ -16,19 +21,22 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      .then((c) => c.addAll(SHELL))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      await cache.addAll(SHELL);
+      await self.skipWaiting();
+    })(),
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      // Drop caches from older versions.
       const keep = new Set([SHELL_CACHE, AUDIO_CACHE]);
-      for (const key of await caches.keys())
+      for (const key of await caches.keys()) {
         if (!keep.has(key)) await caches.delete(key);
+      }
       await self.clients.claim();
     })(),
   );
@@ -38,22 +46,21 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-
-  if (url.pathname.includes("/audio/")) {
-    event.respondWith(audioResponse(request));
-  } else {
-    event.respondWith(shellResponse(event));
-  }
+  event.respondWith(
+    url.pathname.includes("/audio/")
+      ? audioResponse(request)
+      : shellResponse(event),
+  );
 });
 
 // Serve from cache straight away and refresh it in the background, so the
 // next visit picks up any new version.
-async function shellResponse(event) {
+async function shellResponse(event: FetchEvent) {
   const cache = await caches.open(SHELL_CACHE);
   const key = event.request.mode === "navigate" ? "index.html" : event.request;
   const cached = await cache.match(key, { ignoreSearch: true });
   const network = fetch(event.request).then((res) => {
-    if (res.ok) cache.put(key, res.clone());
+    if (res.ok) void cache.put(key, res.clone());
     return res;
   });
   if (cached) {
@@ -63,32 +70,40 @@ async function shellResponse(event) {
   return network;
 }
 
+/** The inclusive byte range a Range header asks for, or null if unsatisfiable. */
+function byteRange(header: string, size: number) {
+  const match = /bytes=(\d*)-(\d*)/.exec(header);
+  let start = match?.[1] ? Number(match[1]) : 0;
+  let end = match?.[2] ? Number(match[2]) : size - 1;
+  if (match && !match[1] && match[2]) {
+    // "bytes=-500": the last 500 bytes.
+    start = size - Number(match[2]);
+    end = size - 1;
+  }
+  if (start >= size || start > end) return null;
+  return { start, end: Math.min(end, size - 1) };
+}
+
 // Media elements ask for byte ranges, and Safari refuses to play a whole-file
 // 200 in reply, so saved audio is sliced into 206 responses here.
-async function audioResponse(request) {
+async function audioResponse(request: Request) {
   const cache = await caches.open(AUDIO_CACHE);
   const cached = await cache.match(request.url, { ignoreSearch: true });
   if (!cached) return fetch(request);
 
-  const range = request.headers.get("range");
-  if (!range) return cached;
+  const header = request.headers.get("range");
+  if (!header) return cached;
 
   const body = await cached.arrayBuffer();
   const size = body.byteLength;
-  const m = /bytes=(\d*)-(\d*)/.exec(range);
-  let start = m && m[1] ? Number(m[1]) : 0;
-  let end = m && m[2] ? Number(m[2]) : size - 1;
-  if (m && !m[1] && m[2]) {
-    start = size - Number(m[2]);
-    end = size - 1;
-  }
-  if (start >= size || start > end) {
+  const range = byteRange(header, size);
+  if (!range) {
     return new Response(null, {
       status: 416,
       headers: { "Content-Range": `bytes */${size}` },
     });
   }
-  end = Math.min(end, size - 1);
+  const { start, end } = range;
   return new Response(body.slice(start, end + 1), {
     status: 206,
     headers: {

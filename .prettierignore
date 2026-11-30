@@ -1,4 +1,5 @@
 # Generated
+dist/
 .lighthouseci/
 test-results/
 playwright-report/

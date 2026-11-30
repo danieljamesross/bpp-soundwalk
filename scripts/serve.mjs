@@ -1,4 +1,4 @@
-// Minimal static server for local testing: serves public/ with byte-range
+// Minimal static server for local testing: serves dist/ with byte-range
 // support, which Safari needs before it will play audio.
 // Usage: node scripts/serve.mjs [port]
 import { createServer } from "node:http";
@@ -7,7 +7,7 @@ import { stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../public/", import.meta.url));
+const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const port = Number(process.argv[2] || process.env.PORT || 8080);
 /** @type {Record<string, string>} */
 const types = {
