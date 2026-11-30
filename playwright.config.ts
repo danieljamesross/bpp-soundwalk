@@ -53,10 +53,10 @@ export default defineConfig({
       testDir: "tests/browsers",
     })),
   ],
-  // public/ is the whole site, with no build step. The local server supports
-  // byte ranges, which Safari needs for audio.
+  // Tests run against a fresh build in dist/, as GitHub Pages serves it. The
+  // local server supports byte ranges, which Safari needs for audio.
   webServer: {
-    command: `node scripts/serve.mjs ${PORT}`,
+    command: `node scripts/build.mjs && node scripts/serve.mjs ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
   },
