@@ -59,9 +59,8 @@ In CI:
 
 ## Deploying
 
-`public/` is the whole site, with no build step. Pushing to `master` deploys it
-to GitHub Pages through `.github/workflows/pages.yml`. To use it, set
-**Settings → Pages → Source** to "GitHub Actions". Any HTTPS static host works too.
+`public/` is the whole site, with no build step. Serve it from any HTTPS static
+host that supports byte ranges.
 
 ## How it works
 
