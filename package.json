@@ -5,12 +5,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "build:watch": "node scripts/build.mjs --watch",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
     "build:assets": "scripts/build-assets.sh",
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p . && tsc -p src/worker",
     "test:a11y": "playwright test --project=desktop --project=phone",
     "test:browsers": "playwright test --project=chrome --project=firefox --project=safari --project=mobile-chrome --project=mobile-safari",
     "lighthouse": "lhci autorun --config=lighthouserc.cjs"
@@ -24,9 +27,11 @@
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
   }
 }

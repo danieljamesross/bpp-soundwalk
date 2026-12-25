@@ -1,17 +1,27 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": ["dom", "dom.iterable", "es2022"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "allowJs": true,
     "checkJs": true,
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
     "types": ["node"]
   },
-  "include": ["tests/**/*.ts", "*.ts", "scripts/serve.mjs", "*.cjs"],
-  "exclude": ["node_modules"]
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "*.ts",
+    "scripts/serve.mjs",
+    "scripts/build.mjs",
+    "*.cjs"
+  ],
+  // Checked by src/worker/tsconfig.json.
+  "exclude": ["node_modules", "src/worker"]
 }

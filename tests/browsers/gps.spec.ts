@@ -13,7 +13,7 @@ test("arriving at a stage plays it and points to the next", async ({
   await context.setGeolocation(START);
   await begin(page);
   await expect(page.locator("#gps-status")).toHaveText(
-    /^GPS on\. Stage 1 is about \d+ m away\.$/,
+    /^GPS on\. Stage 1 is about \d+\u00a0m away\.$/,
   );
   await expect(
     page
@@ -26,7 +26,7 @@ test("far from the park, it says so", async ({ page, context }) => {
   await context.setGeolocation({ latitude: 51.5007, longitude: -0.1246 });
   await begin(page);
   await expect(page.locator("#gps-status")).toHaveText(
-    /You’re [\d.]+ km from the park/,
+    /You’re [\d.]+\u00a0km from the park/,
   );
   await expect(page.getByRole("region", { name: "Audio player" })).toBeHidden();
 });

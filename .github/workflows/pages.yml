@@ -1,7 +1,8 @@
 name: Deploy to GitHub Pages
 
-# Publishes public/ to https://danieljamesross.github.io/bpp-soundwalk/,
-# a project site under the personal site's domain, deployed separately from it.
+# Builds the site into dist/ and publishes it to
+# https://danieljamesross.github.io/bpp-soundwalk/, a project site under the
+# personal site's domain, deployed separately from it.
 on:
   push:
     branches: [master]
@@ -25,10 +26,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: npm run build
       - uses: actions/configure-pages@v5
-      # public/ is the whole site, with no build step.
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

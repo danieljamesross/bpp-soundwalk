@@ -10,20 +10,27 @@ you arrive. Every stage can also be played by hand from the map or the stage lis
 More about the project: [bppsoundwalk.org](http://www.bppsoundwalk.org/).
 
 Version 1 was a PhoneGap/Cordova app for iOS and Android. Version 2 is a
-dependency-free static web app with the same artwork, audio and route. The
+static web app written in TypeScript, with no runtime dependencies, and the
+same artwork, audio and route. The
 Cordova project is in git history up to commit `3562b65`.
 
 ## Running locally
 
-Requires Node 22 (the version CI uses) for the checks; the server itself has
-no dependencies.
+Requires Node 22 (the version CI uses).
 
 ```sh
-npm start            # http://localhost:8080
+npm install
+npm start            # builds into dist/ and serves it on http://localhost:8080
 ```
 
-`scripts/serve.mjs` is a tiny static server with byte-range support, which Safari
-needs before it will play audio. Any static server with range support works.
+While working on the code, run `npm run build:watch` in one terminal, which
+rebuilds the scripts on every change, and `npm run serve` in another. Changes
+to `public/` need a fresh `npm run build`.
+
+`scripts/build.mjs` copies `public/` into `dist/` and bundles the TypeScript in
+`src/` with esbuild. `scripts/serve.mjs` is a tiny static server with
+byte-range support, which Safari needs before it will play audio. Any static
+server with range support works.
 
 Location needs a secure context: `localhost` is fine, but to try GPS on a phone
 the site has to be served over HTTPS.
@@ -31,14 +38,14 @@ the site has to be served over HTTPS.
 ## Checks
 
 `.github/workflows/ci.yml` runs these on every pull request. They can all be
-run locally too, after `npm install`; they test `public/` as it is, served by
-`scripts/serve.mjs`.
+run locally too, after `npm install`; the browser checks and Lighthouse build
+the site first, and test `dist/` served by `scripts/serve.mjs`.
 
 | Command                 | What it checks                                                                                                                                                                                                                                                                                                                                          |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run lint`          | ESLint                                                                                                                                                                                                                                                                                                                                                  |
 | `npm run format:check`  | Prettier formatting (`npm run format` fixes it)                                                                                                                                                                                                                                                                                                         |
-| `npm run typecheck`     | TypeScript, over the tests and Node scripts                                                                                                                                                                                                                                                                                                             |
+| `npm run typecheck`     | TypeScript: the app, service worker, tests and Node scripts                                                                                                                                                                                                                                                                                             |
 | `npm run test:a11y`     | axe (WCAG 2.2 AA plus best practices) on the intro, the map, the player and every dialog, in phone and desktop layouts. Uses Playwright; run `npx playwright install chromium` once.                                                                                                                                                                    |
 | `npm run test:browsers` | Behaviour in Chrome, Firefox and Safari (WebKit), on desktop and on Chrome and Safari phones: loading without errors or sideways overflow, the stage list and player, directions and dialogs, keyboard use, GPS triggers, and (in Chromium) opening offline. Tests are in `tests/browsers/`; run `npx playwright install chromium firefox webkit` once. |
 | `npm run lighthouse`    | Lighthouse. Accessibility, best practices and SEO must score 100; performance below 90 only warns, as it is too noisy on CI to gate on.                                                                                                                                                                                                                 |
@@ -59,7 +66,7 @@ In CI:
 
 ## Deploying
 
-`public/` is the whole site, with no build step. Pushing to `master` publishes it
+Pushing to `master` builds the site and publishes `dist/`
 to <https://danieljamesross.github.io/bpp-soundwalk/> through
 `.github/workflows/pages.yml`: a GitHub Pages project site, which GitHub serves
 under the personal site's domain while the two repos deploy independently. It
@@ -71,12 +78,20 @@ works too.
 
 ## How it works
 
-| File                 | Role                                                                                                 |
-| -------------------- | ---------------------------------------------------------------------------------------------------- |
-| `public/index.html`  | Intro, map, stage list, player, and the help, credits and directions dialogs                         |
-| `public/js/app.js`   | Stage data (titles, coordinates, trigger radii, directions), map wiring, player, GPS, offline saving |
-| `public/sw.js`       | Service worker: caches the app shell, and serves saved audio with byte ranges                        |
-| `public/img/map.svg` | The original map, with its interactive groups (`offButtN`, `onButtN`, `dirbuttN`, `compass`, …)      |
+| File                             | Role                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `public/index.html`              | Intro, map, stage list, player, and the help, credits and directions dialogs                    |
+| `public/img/map.svg`             | The original map, with its interactive groups (`offButtN`, `onButtN`, `dirbuttN`, `compass`, …) |
+| `src/app/main.ts`                | Entry point: wires up the page and the Begin button                                             |
+| `src/app/stages.ts`              | Stage data: titles, coordinates, trigger radii and directions                                   |
+| `src/app/state.ts`               | The change notifications each part re-renders on, and the stages reached or played this session |
+| `src/app/player.ts`              | Audio: unlocking, fades, the player bar and lock-screen controls                                |
+| `src/app/map.ts`                 | Loads the map SVG and turns its groups into labelled buttons                                    |
+| `src/app/stage-list.ts`          | The text list repeating every map control                                                       |
+| `src/app/gps.ts`                 | Location: arrival detection, status messages and the screen wake lock                           |
+| `src/app/dialogs.ts`, `toast.ts` | Directions, instructions and credits; the arrival prompt                                        |
+| `src/app/offline.ts`             | Saving the sounds for offline use                                                               |
+| `src/worker/sw.ts`               | Service worker: caches the app shell, and serves saved audio with byte ranges                   |
 
 - **GPS triggers.** Each stage plays once per session when you come within its
   radius (25–35 m), provided the reported accuracy is within 60 m. If another

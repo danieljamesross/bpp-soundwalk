@@ -5,3 +5,6 @@ node_modules/
 /.lighthouseci/
 /test-results/
 /playwright-report/
+
+# Build output
+/dist/
